@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling >= 1.26", "pandas", "numpy"]
+build-backend = "hatchling.build"
+
+[project]
+name = "compile_freesurfer_stats"
+version = "0.0.1"
+authors = [
+  { name="Jolinda Smith", email="jolinda@uoregon.edu.com" },
+]
+description = "Compiles stats from freesurfer faster than aparcstats2table"
+readme = "README.md"
+requires-python = ">=3.9"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "MIT"
+license-files = ["LICENSE"]
+
+[project.urls]
+Homepage = "https://github.com/pypa/sampleproject"
