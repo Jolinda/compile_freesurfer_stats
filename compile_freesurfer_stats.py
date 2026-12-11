@@ -23,7 +23,7 @@ def main(args=sys.argv):
     args=parser.parse_args()
 
     dirname = args.directory
-    input_type = args.statsfile
+    statsfile = args.statsfile
     output_file = args.output
     column = args.column
     glob = args.glob
@@ -34,10 +34,10 @@ def main(args=sys.argv):
     premeas = args.premeas
     postmeas = args.postmeas
 
-    compile_stats(dirname, input_type, output_file, column=column, glob=glob, prefix=prefix, postfix=postfix, 
+    compile_stats(dirname, statsfile, output_file, column=column, glob=glob, prefix=prefix, postfix=postfix, 
                   input_file=input_file, include_measures=include_measures, postmeas=postmeas, premeas=premeas)
 
-def compile_stats(dirname, input_type, output_file, 
+def compile_stats(dirname, statsfile, output_file, 
                   column=None, glob='*', prefix='', postfix='', input_file=None, 
                   include_measures=True, postmeas='', premeas=''):
 
@@ -56,21 +56,21 @@ def compile_stats(dirname, input_type, output_file,
     meas_to_rename = ['NumVert', 'WhiteSurfArea', 'MeanThickness']
 
     if input_file:
-        filelist = [datapath/x/'stats'/input_type for x in Path(input_file).read_text().splitlines()]
+        filelist = [datapath/x/'stats'/statsfile for x in Path(input_file).read_text().splitlines()]
     else:
-        filelist = datapath.glob(f'{glob}/stats/{input_type}')
+        filelist = datapath.glob(f'{glob}/stats/{statsfile}')
 
     # for every matching file
-    for stats_file in filelist:
-        if not stats_file.exists():
-            print(f'{stats_file} not found')
+    for statsfilepath in filelist:
+        if not statsfilepath.exists():
+            print(f'{statsfilepath} not found')
             continue
 
         # start a new record
-        record={'subject':stats_file.parts[-3]}
+        record={'subject':statsfilepath.parts[-3]}
 
         # read the file
-        stats_text = stats_file.read_text().splitlines()
+        stats_text = statsfilepath.read_text().splitlines()
 
         # get the column headers
         header_line = next((x for x in stats_text if 'ColHeaders' in x), None)
@@ -83,7 +83,7 @@ def compile_stats(dirname, input_type, output_file,
                 sys.exit(f'{column} measurement not found. Choices are: {col_headers[1:]}')
 
             # read the stats & add them to the record
-            stats_df = pd.read_csv(stats_file, comment='#', names=col_headers, delimiter=' ', skipinitialspace=True, 
+            stats_df = pd.read_csv(statsfilepath, comment='#', names=col_headers, delimiter=' ', skipinitialspace=True, 
                                    index_col='StructName', usecols=range(0,len(col_headers)))
 
             # first time through, save the column names
